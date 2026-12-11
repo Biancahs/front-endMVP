@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Gastos Pessoais</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-light">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm mb-4">
+        <div class="container">
+            <span class="navbar-brand fw-bold">
+                💸 Controle de Gastos Pessoais
+            </span>
+        </div>
+    </nav>
+
+    <div class="container mb-5">
+        
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card card-dashboard border-0 shadow-sm text-center p-3 text-white bg-gradient-primary">
+                    <h6 class="text-uppercase fw-bold opacity-75">Total Acumulado</h6>
+                    <h2 class="display-6 fw-bold mb-0" id="total-geral">R$ 0,00</h2>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-dashboard border-0 shadow-sm text-center p-3 text-white bg-gradient-success">
+                    <h6 class="text-uppercase fw-bold opacity-75">Gastos Essenciais</h6>
+                    <h2 class="display-6 fw-bold mb-0" id="total-essencial">R$ 0,00</h2>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-dashboard border-0 shadow-sm text-center p-3 text-white bg-gradient-danger">
+                    <h6 class="text-uppercase fw-bold opacity-75">Não Essenciais</h6>
+                    <h2 class="display-6 fw-bold mb-0" id="total-nao-essencial">R$ 0,00</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm card-custom">
+                    <div class="card-header bg-white border-0 pt-4 pb-2">
+                        <h5 class="fw-bold text-primary mb-0">➕ Novo Gasto</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="form-gasto">
+                            <div class="mb-3">
+                                <label for="descricao" class="form-label font-label">Descrição do Gasto</label>
+                                <input type="text" class="form-control form-control-custom" id="descricao" placeholder="Ex: Supermercado, Aluguel" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="valor" class="form-label font-label">Valor (R$)</label>
+                                <input type="text" inputmode="decimal" class="form-control form-control-custom" id="valor" placeholder="Ex: 150,50 ou 1.250,50" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="essencial" class="form-label font-label">Categoria de Necessidade</label>
+                                <select class="form-select form-control-custom" id="essencial" required>
+                                    <option value="Sim" selected>Essencial (Necessário)</option>
+                                    <option value="Não">Não Essencial (Superficial/Lazer)</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="data" class="form-label font-label">Data do Gasto</label>
+                                <input type="date" class="form-control form-control-custom" id="data" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 btn-custom fw-bold py-2 mt-2">
+                                Salvar Gasto
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm card-custom">
+                    <div class="card-header bg-white border-0 pt-4 pb-2 d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold text-primary mb-0">📋 Registros de Gastos</h5>
+                        <span class="badge bg-secondary rounded-pill" id="contador-gastos">0 itens</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle custom-table">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Data</th>
+                                        <th>Descrição</th>
+                                        <th>Valor (R$)</th>
+                                        <th>Essencial</th> 
+                                        <th class="text-center">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabela-gastos-body">
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-4">Carregando gastos...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="modal fade" id="modalDetalhes" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title fw-bold">🔍 Detalhes do Gasto (ID: <span id="modal-id"></span>)</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="fw-bold text-muted">Descrição:</span>
+                            <span id="modal-descricao" class="fw-bold"></span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="fw-bold text-muted">Valor:</span>
+                            <span id="modal-valor" class="text-success fw-bold"></span>
+                        </li>
+                       <li class="list-group-item d-flex justify-content-between">
+    <span class="fw-bold text-muted">Essencial:</span>
+    <span id="modal-categoria"></span>
+</li>
+<li class="list-group-item d-flex justify-content-between">
+    <span class="fw-bold text-muted">Data do Gasto:</span>
+    <span id="modal-data"></span>
+</li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="fw-bold text-muted">Data de Registro:</span>
+                            <small id="modal-criacao" class="text-muted"></small>
+                        </li>
+                    </ul>
+                </div>
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
